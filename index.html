@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  />
+  <meta name="color-scheme" content="light dark" />
+  <title>小藥仙的中藥探險 - 認識中草藥園植物</title>
+
+  <!--
+    ✅ Performance changes:
+    - Removed Google Fonts (large downloads on mobile).
+    - Use system UI font stack (fast + good Chinese glyph coverage on Android/iOS).
+  -->
+  <style>
+    /* -------------------- CSS VARIABLES -------------------- */
+    :root {
+      --bg-primary: #f8f4e8;
+      --bg-secondary: #ede5d5;
+      --bg-card: #fffef9;
+      --text-primary: #3d2817;
+      --text-secondary: #7a5e3f;
+      --accent-jade: #2d7a5f;
+      --accent-gold: #c19247;
+      --accent-crimson: #b8574d;
+      --accent-amber: #d89c3c;
+      --accent-sage: #8c9e7f;
+      --border-color: #d4c3a0;
+      --border-accent: #9d7d4f;
+      --shadow: rgba(61, 40, 23, 0.15);
+      --glow: rgba(193, 146, 71, 0.3);
+    }
+
+    .dark {
+      --bg-primary: #1c1410;
+      --bg-secondary: #2b2018;
+      --bg-card: #362d22;
+      --text-primary: #f4ead8;
+      --text-secondary: #c9b89a;
+      --accent-jade: #4a9d7f;
+      --accent-gold: #e6b869;
+      --accent-crimson: #d67268;
+      --accent-amber: #f0b454;
+      --accent-sage: #a8ba96;
+      --border-color: #4d3f2d;
+      --border-accent: #7a5e3f;
+      --shadow: rgba(0, 0, 0, 0.5);
+      --glow: rgba(230, 184, 105, 0.2);
+    }
+
+    /* -------------------- RESET & BASE -------------------- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* ✅ Use fast, native font stack (Chinese supported on mobile) */
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans CJK TC",
+        "PingFang TC", "Heiti TC", "Microsoft JhengHei", "Helvetica Neue",
+        Arial, "Noto Sans", sans-serif;
+      /* 🎨 Keep background nice on desktop; simplify on mobile via media query */
+      background:
+        radial-gradient(circle at 20% 30%, var(--glow) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, var(--glow) 0%, transparent 50%),
+        linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      transition: background-color 0.4s ease, color 0.4s ease;
+      position: relative;
+      -webkit-tap-highlight-color: transparent;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* Fine grid texture */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        repeating-linear-gradient(90deg, transparent, transparent 2px, var(--border-color) 2px, var(--border-color) 3px),
+        repeating-linear-gradient(0deg, transparent, transparent 2px, var(--border-color) 2px, var(--border-color) 3px);
+      background-size: 60px 60px;
+      opacity: 0.03;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 900px;
+      width: 100%;
+      animation: fadeIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      z-index: 1;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    @keyframes shimmer {
+      0% { background-position: -1000px 0; }
+      100% { background-position: 1000px 0; }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes glow {
+      0%, 100% { box-shadow: 0 6px 24px var(--shadow), 0 0 0 var(--glow); }
+      50% { box-shadow: 0 8px 32px var(--shadow), 0 0 22px var(--glow); }
+    }
+
+    /* Only render visible screen (big perf win on mobile) */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* Use content-visibility to skip layout/paint when hidden */
+    @supports (content-visibility: auto) {
+      .screen {
+        content-visibility: auto;
+        contain-intrinsic-size: 1200px;
+      }
+    }
+
+    /* -------------------- HEADER -------------------- */
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+      padding: 32px 24px;
+      background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-secondary) 100%);
+      border-radius: 20px;
+      border: 2px solid var(--accent-gold);
+      box-shadow:
+        0 8px 28px var(--shadow),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        0 0 0 1px var(--border-accent);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Subtle animated glow layer (disabled on mobile by media query below) */
+    .header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background:
+        radial-gradient(circle at 30% 40%, var(--glow) 0%, transparent 60%),
+        radial-gradient(circle at 70% 60%, rgba(193, 146, 71, 0.2) 0%, transparent 60%);
+      animation: shimmer 6s ease-in-out infinite;
+    }
+
+    .header::after {
+      content: '草';
+      position: absolute;
+      font-size: 160px;
+      font-weight: 900;
+      color: var(--accent-gold);
+      opacity: 0.03;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-15deg);
+      pointer-events: none;
+    }
+
+    .header h1 {
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--accent-jade) 0%, var(--accent-amber) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 1;
+      letter-spacing: 1.5px;
+    }
+
+    .header .subtitle {
+      font-size: clamp(1rem, 2.6vw, 1.3rem);
+      color: var(--text-secondary);
+      position: relative;
+      z-index: 1;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    /* -------------------- HOME SECTIONS -------------------- */
+    .intro-section {
+      background: var(--bg-card);
+      padding: 28px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+      border: 2px solid var(--border-color);
+      box-shadow:
+        0 6px 18px var(--shadow),
+        inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    @media (hover: hover) {
+      .intro-section:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 22px var(--shadow), inset 0 1px 0 rgba(255,255,255,0.5);
+      }
+    }
+
+    .intro-section::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 4px; height: 100%;
+      background: linear-gradient(180deg, var(--accent-jade), var(--accent-amber));
+    }
+
+    .intro-section h2 {
+      color: var(--accent-jade);
+      margin-bottom: 14px;
+      font-size: 1.45rem;
+      font-weight: 800;
+      display: flex; align-items: center; gap: 10px;
+    }
+
+    .intro-section p {
+      line-height: 1.8;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+      font-size: 1.02rem;
+    }
+
+    .categories {
+      display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px;
+    }
+
+    .category-tag {
+      background: linear-gradient(135deg, var(--accent-jade), var(--accent-sage));
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 22px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      box-shadow: 0 3px 10px rgba(45, 122, 95, 0.25);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+    }
+    @media (hover: hover) {
+      .category-tag:hover { transform: translateY(-1px) scale(1.03); }
+    }
+
+    .badges-preview {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px; margin-top: 16px;
+    }
+
+    .badge-card {
+      background: linear-gradient(135deg, var(--bg-card), var(--bg-secondary));
+      padding: 16px; border-radius: 14px; text-align: center;
+      border: 2px solid var(--border-color);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      position: relative; overflow: hidden;
+    }
+    .badge-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, var(--glow), transparent);
+      opacity: 0; transition: opacity 0.25s ease;
+    }
+    @media (hover: hover) {
+      .badge-card:hover { transform: translateY(-4px) scale(1.01); border-color: var(--accent-gold); box-shadow: 0 8px 20px var(--shadow); }
+      .badge-card:hover::before { opacity: 1; }
+    }
+
+    .badge-icon {
+      font-size: 2.2rem; margin-bottom: 6px; display: block;
+      animation: float 3s ease-in-out infinite;
+      position: relative; z-index: 1;
+    }
+      .badge-card:nth-child(2) .badge-icon { animation-delay: .4s; }
+      .badge-card:nth-child(3) .badge-icon { animation-delay: .8s; }
+      .badge-card:nth-child(4) .badge-icon { animation-delay: 1.2s; }
+
+    .badge-name { font-weight: 800; color: var(--text-primary); margin-bottom: 4px; font-size: 1rem; }
+    .badge-rule { font-size: 0.9rem; color: var(--text-secondary); }
+
+    .safety-note {
+      background: linear-gradient(135deg, var(--accent-crimson), #d47551);
+      color: #fff;
+      padding: 14px 18px;
+      border-radius: 12px;
+      margin-top: 18px;
+      font-weight: 700;
+      text-align: center;
+      box-shadow: 0 6px 16px rgba(184, 87, 77, 0.35);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      font-size: 1.02rem;
+    }
+
+    /* -------------------- BUTTONS -------------------- */
+    .btn {
+      background: linear-gradient(135deg, var(--accent-jade), var(--accent-sage));
+      color: #fff; border: none;
+      padding: 14px 34px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      border-radius: 999px; cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity .2s ease;
+      box-shadow:
+        0 6px 18px rgba(45, 122, 95, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      display: inline-block; text-align: center; margin: 8px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      position: relative; overflow: hidden;
+    }
+    .btn::before {
+      content: ''; position: absolute; top: 50%; left: 50%; width: 0; height: 0;
+      border-radius: 50%; background: rgba(255, 255, 255, 0.18);
+      transform: translate(-50%, -50%); transition: width .45s, height .45s;
+    }
+    @media (hover: hover) {
+      .btn:hover::before { width: 220px; height: 220px; }
+      .btn:hover { transform: translateY(-2px) scale(1.01); box-shadow: 0 10px 24px rgba(45, 122, 95, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.32); }
+    }
+    .btn:active { transform: translateY(0) scale(0.99); }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, var(--accent-amber), var(--accent-gold));
+      box-shadow:
+        0 6px 18px rgba(216, 156, 60, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    /* -------------------- PROGRESS -------------------- */
+    .progress-container {
+      background: linear-gradient(135deg, var(--bg-card), var(--bg-secondary));
+      padding: 22px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+      border: 2px solid var(--border-color);
+      box-shadow:
+        0 6px 20px var(--shadow),
+        inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+    .progress-info {
+      display: flex; justify-content: space-between; margin-bottom: 10px;
+      font-weight: 800; font-size: 1.02rem; color: var(--text-primary);
+    }
+
+    .progress-bar {
+      width: 100%; height: 14px;
+      background: var(--bg-secondary);
+      border-radius: 10px; overflow: hidden; position: relative;
+      border: 2px solid var(--border-accent);
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-jade), var(--accent-amber), var(--accent-gold));
+      background-size: 200% 100%;
+      animation: shimmer 3s linear infinite;
+      transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+      border-radius: 8px; position: relative;
+    }
+    .progress-fill::after {
+      content: ''; position: absolute; inset: 0 0 50% 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), transparent);
+      border-radius: 8px 8px 0 0;
+    }
+
+    /* -------------------- QUESTION -------------------- */
+    .question-card {
+      background: linear-gradient(135deg, var(--bg-card), var(--bg-secondary));
+      padding: 28px; border-radius: 20px; border: 2px solid var(--border-accent);
+      box-shadow: 0 8px 28px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      margin-bottom: 20px; animation: slideIn 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative; overflow: hidden;
+    }
+    .question-card::before {
+      content: '藥'; position: absolute; font-size: 140px; font-weight: 900;
+      color: var(--accent-gold); opacity: 0.02; bottom: -20px; right: -12px; pointer-events: none;
+      transform: rotate(-15deg);
+    }
+
+    .question-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 18px; padding-bottom: 14px; border-bottom: 2px solid var(--border-color);
+      position: relative;
+    }
+
+    .question-number { font-size: 1.2rem; font-weight: 800; color: var(--accent-jade); }
+    .difficulty-badge {
+      padding: 6px 14px; border-radius: 20px; font-size: 0.9rem; font-weight: 800;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.18); border: 2px solid rgba(255, 255, 255, 0.25);
+    }
+    .difficulty-easy { background: linear-gradient(135deg, #7ed56f, #90ee90); color: #2d5016; }
+    .difficulty-medium { background: linear-gradient(135deg, #f9ca24, #ffd700); color: #5a4a00; }
+    .difficulty-hard { background: linear-gradient(135deg, #ff6348, #ff6b6b); color: #5a0000; }
+
+    .question-prompt {
+      font-size: 1.18rem; line-height: 1.9; margin-bottom: 22px; color: var(--text-primary); font-weight: 700;
+    }
+
+    .options { display: flex; flex-direction: column; gap: 14px; position: relative; z-index: 1; }
+
+    .option {
+      background: linear-gradient(135deg, var(--bg-card), var(--bg-secondary));
+      padding: 16px 20px; border-radius: 14px; border: 2px solid var(--border-color);
+      cursor: pointer; transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+      font-size: 1.05rem; display: flex; align-items: center; gap: 12px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+      position: relative; overflow: hidden;
+    }
+    .option::before {
+      content: ''; position: absolute; left: 0; top: 0; width: 0; height: 100%;
+      background: linear-gradient(90deg, var(--accent-jade), transparent);
+      transition: width 0.3s ease; opacity: 0.1;
+    }
+    @media (hover: hover) {
+      .option:hover::before { width: 100%; }
+      .option:hover { border-color: var(--accent-jade); transform: translateX(6px); box-shadow: 0 6px 18px var(--shadow); }
+    }
+
+    .option-label { font-weight: 900; color: var(--accent-jade); min-width: 32px; font-size: 1.15rem; }
+    .option.selected {
+      background: linear-gradient(135deg, var(--accent-jade), var(--accent-sage));
+      color: #fff; border-color: var(--accent-jade); box-shadow: 0 6px 18px rgba(45, 122, 95, 0.35);
+    }
+    .option.selected .option-label { color: #fff; }
+
+    .option.correct {
+      background: linear-gradient(135deg, #4caf50, #66bb6a);
+      color: #fff; border-color: #4caf50; animation: pulse 0.5s ease; box-shadow: 0 6px 18px rgba(76, 175, 80, 0.45);
+    }
+    .option.correct .option-label { color: #fff; }
+
+    .option.incorrect {
+      background: linear-gradient(135deg, #e85a4f, #ff6b6b);
+      color: #fff; border-color: #e85a4f; animation: pulse 0.5s ease; box-shadow: 0 6px 18px rgba(232, 90, 79, 0.45);
+    }
+    .option.incorrect .option-label { color: #fff; }
+
+    .option.disabled { cursor: not-allowed; opacity: 0.65; }
+
+    /* True/False layout */
+    .tf-options { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .tf-option { padding: 24px; text-align: center; font-size: 1.3rem; font-weight: 900; justify-content: center; }
+
+    /* Hint */
+    .hint-section {
+      background: linear-gradient(135deg, #fff9e6, #fffbf0);
+      padding: 16px 18px; border-radius: 12px; margin-top: 18px; border-left: 5px solid var(--accent-gold);
+      animation: slideIn 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 14px rgba(193, 146, 71, 0.2); position: relative; z-index: 1;
+    }
+    .dark .hint-section { background: linear-gradient(135deg, #3d3420, #4a3f28); }
+    .hint-text { color: var(--text-secondary); line-height: 1.7; font-size: 1rem; }
+
+    /* Feedback */
+    .feedback {
+      padding: 18px; border-radius: 14px; margin-top: 18px; font-weight: 800; text-align: center;
+      animation: slideIn 0.35s cubic-bezier(0.4, 0, 0.2, 1); position: relative; z-index: 1;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18); border: 2px solid rgba(255, 255, 255, 0.28);
+    }
+    .feedback.correct { background: linear-gradient(135deg, #4caf50, #66bb6a); color: #fff; }
+    .feedback.incorrect { background: linear-gradient(135deg, #e85a4f, #ff6b6b); color: #fff; }
+
+    .action-buttons { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 14px; }
+
+    /* Score */
+    .score-display {
+      background: linear-gradient(135deg, var(--bg-card), var(--bg-secondary));
+      padding: 22px; border-radius: 16px; text-align: center;
+      border: 2px solid var(--accent-gold);
+      box-shadow: 0 8px 22px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      margin-bottom: 20px; position: relative; overflow: hidden;
+    }
+    .score-display::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(circle at center, var(--glow), transparent);
+      animation: glow 1.6s ease-in-out infinite;
+    }
+    .score-value {
+      font-size: 3rem; font-weight: 900;
+      background: linear-gradient(135deg, var(--accent-gold), var(--accent-amber));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      position: relative; z-index: 1;
+    }
+    .score-label { font-size: 1.15rem; color: var(--text-secondary); margin-bottom: 8px; font-weight: 700; position: relative; z-index: 1; }
+
+    /* Rank */
+    .rank-display {
+      background: linear-gradient(135deg, var(--accent-jade), var(--accent-sage));
+      color: #fff; padding: 22px; border-radius: 16px; text-align: center; font-size: 1.4rem; font-weight: 900;
+      margin-bottom: 20px; box-shadow: 0 8px 22px rgba(45, 122, 95, 0.38); border: 2px solid rgba(255, 255, 255, 0.22);
+    }
+
+    /* Badges earned */
+    .earned-badges {
+      background: linear-gradient(135deg, var(--bg-card), var(--bg-secondary));
+      padding: 24px; border-radius: 16px; margin-bottom: 20px; border: 2px solid var(--border-color);
+      box-shadow: 0 6px 18px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+    .earned-badges h3 {
+      color: var(--accent-jade); margin-bottom: 18px; text-align: center; font-size: 1.6rem; font-weight: 900;
+    }
+    .badges-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+    .earned-badge {
+      background: linear-gradient(135deg, var(--accent-gold), var(--accent-amber));
+      color: #fff; padding: 20px; border-radius: 14px; text-align: center;
+      box-shadow: 0 6px 16px rgba(193, 146, 71, 0.38); animation: pulse 0.65s ease;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+    }
+    .earned-badge-icon { font-size: 2.6rem; margin-bottom: 8px; display: block; animation: float 3s ease-in-out infinite; }
+
+    /* -------------------- LEVELS (if added later) -------------------- */
+    .levels-grid { display: grid; gap: 16px; margin-bottom: 16px; }
+    .level-card {
+      background: var(--bg-card);
+      padding: 20px; border-radius: 14px; border: 2px solid var(--border-color);
+      box-shadow: 0 4px 14px var(--shadow);
+      cursor: pointer; transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      position: relative; overflow: hidden;
+    }
+    @media (hover: hover) {
+      .level-card:hover { transform: translateY(-4px); border-color: var(--accent-jade); box-shadow: 0 8px 22px var(--shadow); }
+    }
+    .level-card.completed::before {
+      content: '✓'; position: absolute; top: 12px; right: 12px; width: 34px; height: 34px;
+      background: #4caf50; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; font-weight: 800;
+    }
+    .level-title { font-size: 1.25rem; font-weight: 800; color: var(--accent-jade); margin-bottom: 8px; }
+    .level-description { color: var(--text-secondary); line-height: 1.6; }
+
+    /* -------------------- RESPONSIVE -------------------- */
+    @media (max-width: 600px) {
+      /* ✅ Simplify big backgrounds & animations on mobile */
+      body {
+        background: var(--bg-primary) !important;
+      }
+      .header { padding: 22px 16px; }
+      .header h1 { font-size: 1.7rem; }
+      .intro-section { padding: 20px; }
+      .question-card { padding: 20px; }
+      .question-card::before { font-size: 100px; }
+      .tf-options { grid-template-columns: 1fr; }
+      .btn { padding: 13px 28px; font-size: 1rem; }
+      .badges-preview { grid-template-columns: 1fr; }
+      .score-value { font-size: 2.3rem; }
+      .option { padding: 14px 16px; }
+      /* reduce shadows on mobile */
+      .header, .intro-section, .question-card, .score-display, .earned-badges, .rank-display {
+        box-shadow: 0 4px 12px var(--shadow);
+      }
+      /* stop heavy header shimmer on mobile */
+      .header::before, .progress-fill { animation: none !important; }
+    }
+
+    /* -------------------- REDUCED MOTION & MOBILE PERF -------------------- */
+    @media (prefers-reduced-motion: reduce), (max-width: 768px) {
+      * { animation: none !important; transition: none !important; }
+    }
+
+    /* Disable hover transitions on touch devices */
+    @media (hover: none) {
+      .intro-section, .badge-card, .option, .btn, .level-card { transition: none !important; }
+    }
+
+    /* -------------------- FAST MODE (manual toggle) -------------------- */
+    .fast * {
+      animation: none !important;
+      transition: none !important;
+      box-shadow: none !important;
+    }
+    .fast body { background: var(--bg-primary) !important; }
+    .fast .header::before, .fast .progress-fill { animation: none !important; }
+
+    /* Floating Fast Mode button */
+    .fast-toggle {
+      position: fixed;
+      right: 14px; bottom: 18px;
+      z-index: 9999;
+      opacity: 0.92;
+    }
+
+    /* -------------------- LOADING -------------------- */
+    .loading { text-align: center; padding: 28px; color: var(--text-secondary); }
+    .loading::after { content: '...'; animation: dots 1.2s steps(4, end) infinite; }
+    @keyframes dots {
+      0%, 20% { content: '.'; } 40% { content: '..'; } 60%, 100% { content: '...'; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Home Screen -->
+    <div id="homeScreen" class="screen active">
+      <div class="header">
+        <h1>🌿 小藥仙的中草藥園探險</h1>
+        <div class="subtitle">認識中草藥園常見植物</div>
+      </div>
+
+      <div class="intro-section">
+        <h2>📚 遊戲說明</h2>
+        <p>歡迎來到中草藥園的奇妙世界！在這個遊戲中，你將化身為小藥仙，通過三個關卡的挑戰，學習認識中草藥園裡的各種常見植物。</p>
+        <p><strong>遊戲規則：</strong></p>
+        <p>• 每關隨機抽取 5 道題目</p>
+        <p>• 答對得 10 分，答錯不扣分</p>
+        <p>• 每題可使用一次提示（扣 2 分）</p>
+        <p>• 完成三關後查看你的總分和徽章</p>
+        <p>• 總分滿分為 150 分</p>
+      </div>
+
+      <div class="intro-section">
+        <h2>🏷️ 植物分類</h2>
+        <div class="categories">
+          <span class="category-tag">葉類植物</span>
+          <span class="category-tag">花類植物</span>
+          <span class="category-tag">全草類</span>
+          <span class="category-tag">果實類</span>
+          <span class="category-tag">根莖類</span>
+          <span class="category-tag">香草類</span>
+        </div>
+      </div>
+
+      <div class="intro-section">
+        <h2>🏆 徽章系統</h2>
+        <div class="badges-preview">
+          <div class="badge-card">
+            <div class="badge-icon">🌟</div>
+            <div class="badge-name">小藥仙</div>
+            <div class="badge-rule">滿分 150 分</div>
+          </div>
+          <div class="badge-card">
+            <div class="badge-icon">🎓</div>
+            <div class="badge-name">小藥仙學徒</div>
+            <div class="badge-rule">總分 ≥ 120</div>
+          </div>
+          <div class="badge-card">
+            <div class="badge-icon">🌱</div>
+            <div class="badge-name">藥草小幫手</div>
+            <div class="badge-rule">總分 ≥ 90</div>
+          </div>
+          <div class="badge-card">
+            <div class="badge-icon">📖</div>
+            <div class="badge-name">入門草童</div>
+            <div class="badge-rule">總分 ≥ 60</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="safety-note">
+        ⚠️ 安全提醒：中草藥屬藥用植物，請勿自行使用；需要遵照合格中醫師指導。
+      </div>
+
+      <div class="action-buttons">
+        <button class="btn" onclick="startGame()">開始冒險 🚀</button>
+      </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="gameScreen" class="screen">
+      <div class="header">
+        <h1>🌿 小藥仙的中草藥園探險</h1>
+        <div class="subtitle" id="currentLevelTitle"></div>
+      </div>
+
+      <div class="progress-container">
+        <div class="progress-info">
+          <span>關卡進度</span>
+          <span id="progressText">第 1 關 - 題目 1/5</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="score-display">
+        <div class="score-label">目前總分</div>
+        <div class="score-value" id="currentScore">0</div>
+      </div>
+
+      <div class="question-card" id="questionCard">
+        <!-- Question content injected here -->
+      </div>
+    </div>
+
+    <!-- End Screen -->
+    <div id="endScreen" class="screen">
+      <div class="header">
+        <h1>🎉 闖關完成！</h1>
+        <div class="subtitle">恭喜你完成所有挑戰</div>
+      </div>
+
+      <div class="score-display">
+        <div class="score-label">你的總分：</div>
+        <div class="score-value" id="finalScore">0</div>
+        <div class="score-label" style="margin-top: 8px;">滿分：150 分</div>
+      </div>
+
+      <div class="rank-display" id="rankDisplay"></div>
+
+      <div class="earned-badges" id="earnedBadgesSection">
+        <h3>🏆 獲得的徽章</h3>
+        <div class="badges-grid" id="earnedBadgesGrid"></div>
+      </div>
+
+      <div class="safety-note">
+        ⚠️ 安全提醒：中草藥屬藥用植物，請勿自行使用；需要遵照合格中醫師指導。
+      </div>
+
+      <div class="action-buttons">
+        <button class="btn" onclick="restartGame()">重頭再玩 🔄</button>
+        <button class="btn btn-secondary" onclick="goHome()">回到首頁 🏠</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ⚡ Fast Mode floating toggle -->
+  <button class="btn btn-secondary fast-toggle" onclick="toggleFastMode()" title="速度優化模式">
+    ⚡ 速度優化
+  </button>
+
+  <script>
+    // -------------------- COLOR SCHEME (dark mode) --------------------
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      document.documentElement.classList.add('dark');
+    }
+    if (window.matchMedia) {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+        document.documentElement.classList.toggle('dark', e.matches);
+      });
+    }
+
+    // -------------------- FAST MODE TOGGLE --------------------
+    function toggleFastMode() {
+      document.documentElement.classList.toggle('fast');
+    }
+
+    // ⚡ Auto-enable Fast Mode on mobile (big perf win on phones)
+    document.addEventListener("DOMContentLoaded", () => {
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (isMobile) document.documentElement.classList.add("fast");
+    }, { passive: true });
+
+    // -------------------- GAME DATA --------------------
+    const CONFIG = {
+      "metadata": {
+        "appName": "小藥仙的中草藥園探險",
+        "gradeLevel": "四年級",
+        "language": "zh-TW",
+        "categories": ["葉類植物", "花類植物", "全草類", "果實類", "根莖類", "香草類"],
+        "scoring": { "perCorrect": 10, "perIncorrect": 0 },
+        "hints": { "enabled": true, "showOnWrong": true, "penalty": 2, "limitPerQuestion": 1 },
+        "badges": [
+          { "id": "apprentice", "name": "小藥仙學徒", "rule": "總分 ≥ 120", "icon": "🎓", "min": 120 },
+          { "id": "helper", "name": "藥草小幫手", "rule": "總分 ≥ 90", "icon": "🌱", "min": 90 },
+          { "id": "starter", "name": "入門草童", "rule": "總分 ≥ 60", "icon": "📖", "min": 60 },
+          { "id": "master", "name": "小藥仙", "rule": "滿分 150 分", "icon": "🌟", "min": 150 }
+        ],
+        "safetyNote": "中草藥屬藥用植物，請勿自行使用；需要遵照合格中醫師指導。",
+        "auth": { "required": false },
+        "entry": { "autoStart": false, "startLevelId": "level_1" }
+      },
+      "levels": [
+        {
+          "id": "level_1",
+          "title": "第一關：認識中草藥園植物",
+          "randomPick": 5,
+          "randomizeOrder": true,
+          "questionPool": [
+            {
+              "id": "L1_mc_01",
+              "type": "multiple_choice",
+              "difficulty": "easy",
+              "prompt": "哪一種中草藥的葉子肥厚多汁，裡面的凝膠可以舒緩曬傷？",
+              "options": [
+                { "label": "A", "text": "蘆薈" },
+                { "label": "B", "text": "艾草" },
+                { "label": "C", "text": "桑葉" }
+              ],
+              "answer": "A",
+              "hint": "提示：這種植物常見於護膚品中。"
+            },
+            {
+              "id": "L1_mc_02",
+              "type": "multiple_choice",
+              "difficulty": "easy",
+              "prompt": "哪一種中草藥是蠶寶寶的食物，葉子邊緣有鋸齒？",
+              "options": [
+                { "label": "A", "text": "桑葉" },
+                { "label": "B", "text": "紫蘇葉" },
+                { "label": "C", "text": "艾草" }
+              ],
+              "answer": "A",
+              "hint": "提示：這是養蠶人最熟悉的葉子，也可泡茶清熱。"
+            },
+            {
+              "id": "L1_mc_03",
+              "type": "multiple_choice",
+              "difficulty": "easy",
+              "prompt": "哪一種中草藥一碰葉子就會合起來，非常有趣？",
+              "options": [
+                { "label": "A", "text": "怕羞草" },
+                { "label": "B", "text": "魚腥草" },
+                { "label": "C", "text": "車前草" }
+              ],
+              "answer": "A",
+              "hint": "提示：輕觸葉子會迅速合起來，像害羞一樣。"
+            },
+            {
+              "id": "L1_mc_04",
+              "type": "multiple_choice",
+              "difficulty": "easy",
+              "prompt": "哪一種中草藥秋天開花，香氣迷人，可用來製作桂花糕？",
+              "options": [
+                { "label": "A", "text": "菊花" },
+                { "label": "B", "text": "桂花" },
+                { "label": "C", "text": "玫瑰花" }
+              ],
+              "answer": "B",
+              "hint": "提示：桂花的香氣濃郁，常被用於食品製作。"
+            },
+            {
+              "id": "L1_mc_05",
+              "type": "multiple_choice",
+              "difficulty": "easy",
+              "prompt": "哪一種中草藥的葉子背面有白色絨毛，有特殊香氣，常用於驅蚊？",
+              "options": [
+                { "label": "A", "text": "薄荷" },
+                { "label": "B", "text": "艾草" },
+                { "label": "C", "text": "迷迭香" }
+              ],
+              "answer": "B",
+              "hint": "提示：端午節時很多人掛在門上。"
+            },
+            {
+              "id": "L1_mc_06",
+              "type": "multiple_choice",
+              "difficulty": "easy",
+              "prompt": "哪一種中草藥的果實甜甜的，裡面有很多小籽，可以潤肺？",
+              "options": [
+                { "label": "A", "text": "烏梅" },
+                { "label": "B", "text": "無花果" },
+                { "label": "C", "text": "枸杞子" }
+              ],
+              "answer": "B",
+              "hint": "提示：果實可以直接吃，也可以曬乾食用。"
+            },
+            {
+              "id": "L1_mc_07",
+              "type": "multiple_choice",
+              "difficulty": "easy",
+              "prompt": "哪一種中草藥的葉子紫色或綠色，有獨特香氣，可以用來煮湯？",
+              "options": [
+                { "label": "A", "text": "荷葉" },
+                { "label": "B", "text": "桑葉" },
+                { "label": "C", "text": "紫蘇葉" }
+              ],
+              "answer": "C",
+              "hint": "提示：這種葉子常用於日本料理中包飯。"
+            },
+            {
+              "id": "L1_tf_01",
+              "type": "true_false",
+              "difficulty": "easy",
+              "prompt": "【是非題】蘆薈的葉子肥厚多汁，裡面的凝膠可以舒緩曬傷和蚊蟲咬。",
+              "answer": true,
+              "hint": "提示：蘆薈是常見的護膚植物。"
+            },
+            {
+              "id": "L1_tf_02",
+              "type": "true_false",
+              "difficulty": "easy",
+              "prompt": "【是非題】桑葉是蠶寶寶的食物，但對人類沒有任何用途。",
+              "answer": false,
+              "hint": "提示：桑葉可以泡茶，有清熱的效果。"
+            },
+            {
+              "id": "L1_tf_03",
+              "type": "true_false",
+              "difficulty": "easy",
+              "prompt": "【是非題】怕羞草一碰葉子就會合起來，主要是用來觀賞的植物。",
+              "answer": true,
+              "hint": "提示：怕羞草確實很有趣，但也有一些藥用價值。"
+            }
+          ]
+        },
+        {
+          "id": "level_2",
+          "title": "第二關：中草藥功效與特徵",
+          "randomPick": 5,
+          "randomizeOrder": true,
+          "questionPool": [
+            {
+              "id": "L2_mc_01",
+              "type": "multiple_choice",
+              "difficulty": "medium",
+              "prompt": "哪一種中草藥揉碎葉子會有魚腥味，常用於清熱解毒？",
+              "options": [
+                { "label": "A", "text": "臭草" },
+                { "label": "B", "text": "魚腥草" },
+                { "label": "C", "text": "艾草" }
+              ],
+              "answer": "B",
+              "hint": "提示：這種草的名字直接告訴你它的氣味。"
+            },
+            {
+              "id": "L2_mc_02",
+              "type": "multiple_choice",
+              "difficulty": "medium",
+              "prompt": "哪一種中草藥的花長得像貓的鬍鬚，常用於幫助排尿？",
+              "options": [
+                { "label": "A", "text": "車前草" },
+                { "label": "B", "text": "貓鬚草" },
+                { "label": "C", "text": "金錢草" }
+              ],
+              "answer": "B",
+              "hint": "提示：這種植物的名字與一種動物有關。"
+            },
+            {
+              "id": "L2_mc_03",
+              "type": "multiple_choice",
+              "difficulty": "medium",
+              "prompt": "哪一種中草藥的葉子像小勺子，常長在路邊，常用於利尿？",
+              "options": [
+                { "label": "A", "text": "龍脷葉" },
+                { "label": "B", "text": "車前草" },
+                { "label": "C", "text": "桑葉" }
+              ],
+              "answer": "B",
+              "hint": "提示：這種草常在車馬前出現，因此得名。"
+            },
+            {
+              "id": "L2_mc_04",
+              "type": "multiple_choice",
+              "difficulty": "medium",
+              "prompt": "哪一種中草藥是蘭花的一種，莖部像小竹子，常用於養生？",
+              "options": [
+                { "label": "A", "text": "石菖蒲" },
+                { "label": "B", "text": "鐵皮石斛" },
+                { "label": "C", "text": "憂遁草" }
+              ],
+              "answer": "B",
+              "hint": "提示：這種植物被稱為「仙草」，生長在岩石上。"
+            },
+            {
+              "id": "L2_mc_05",
+              "type": "multiple_choice",
+              "difficulty": "medium",
+              "prompt": "哪一種中草藥葉子上有紫黑色斑塊，像被火炭燙過？",
+              "options": [
+                { "label": "A", "text": "南非葉" },
+                { "label": "B", "text": "火炭母" },
+                { "label": "C", "text": "田七葉" }
+              ],
+              "answer": "B",
+              "hint": "提示：這種草的名字與「火炭」有關。"
+            },
+            {
+              "id": "L2_mc_06",
+              "type": "multiple_choice",
+              "difficulty": "medium",
+              "prompt": "哪一種中草藥的葉子長長的，常用於保健，有些地方用來增強免疫力？",
+              "options": [
+                { "label": "A", "text": "魚腥草" },
+                { "label": "B", "text": "貓鬚草" },
+                { "label": "C", "text": "憂遁草" }
+              ],
+              "answer": "C",
+              "hint": "提示：這種草的名字中有「憂遁」，意思是逃避憂愁。"
+            },
+            {
+              "id": "L2_mc_07",
+              "type": "multiple_choice",
+              "difficulty": "medium",
+              "prompt": "哪一種中草藥有強烈氣味，有些人覺得香，有些人覺得臭，常用於驅蟲？",
+              "options": [
+                { "label": "A", "text": "魚腥草" },
+                { "label": "B", "text": "艾草" },
+                { "label": "C", "text": "臭草" }
+              ],
+              "answer": "C",
+              "hint": "提示：這種草的名字就告訴你它的氣味特徵。"
+            },
+            {
+              "id": "L2_tf_01",
+              "type": "true_false",
+              "difficulty": "medium",
+              "prompt": "【是非題】無花果的果實甜甜的，裡面有很多小籽，具有潤肺的效果。",
+              "answer": true,
+              "hint": "提示：無花果常見於食療，亦有潤肺用途。"
+            },
+            {
+              "id": "L2_tf_02",
+              "type": "true_false",
+              "difficulty": "medium",
+              "prompt": "【是非題】魚腥草揉碎後會有魚腥味，主要用於清熱解毒。",
+              "answer": true,
+              "hint": "提示：魚腥草的名字已經告訴你它的氣味了。"
+            },
+            {
+              "id": "L2_tf_03",
+              "type": "true_false",
+              "difficulty": "medium",
+              "prompt": "【是非題】鐵皮石斛是蘭花的一種，常用於養生，可以泡水喝。",
+              "answer": true,
+              "hint": "提示：鐵皮石斛是名貴的中草藥。"
+            }
+          ]
+        },
+        {
+          "id": "level_3",
+          "title": "第三關：中草藥應用與辨識",
+          "randomPick": 5,
+          "randomizeOrder": true,
+          "questionPool": [
+            {
+              "id": "L3_mc_01",
+              "type": "multiple_choice",
+              "difficulty": "hard",
+              "prompt": "哪一種中草藥的葉子圓圓的像小銅錢，常用於利尿和排石？",
+              "options": [
+                { "label": "A", "text": "龍脷葉" },
+                { "label": "B", "text": "金錢草" },
+                { "label": "C", "text": "田七葉" }
+              ],
+              "answer": "B",
+              "hint": "提示：這種草的名字與古代的貨幣有關。"
+            },
+            {
+              "id": "L3_mc_02",
+              "type": "multiple_choice",
+              "difficulty": "hard",
+              "prompt": "哪一種中草藥葉子厚實，常用於活血，有時也叫「藤三七」？",
+              "options": [
+                { "label": "A", "text": "南非葉" },
+                { "label": "B", "text": "火炭母" },
+                { "label": "C", "text": "田七葉" }
+              ],
+              "answer": "C",
+              "hint": "提示：這種植物與名貴中藥材「三七」有親緣關係。"
+            },
+            {
+              "id": "L3_mc_03",
+              "type": "multiple_choice",
+              "difficulty": "hard",
+              "prompt": "哪一種中草藥的葉子像舌頭（廣東話「脷」就是舌頭），常用來潤肺止咳？",
+              "options": [
+                { "label": "A", "text": "車前草" },
+                { "label": "B", "text": "桑葉" },
+                { "label": "C", "text": "龍脷葉" }
+              ],
+              "answer": "C",
+              "hint": "提示：這種葉子常用於廣東湯水中。"
+            },
+            {
+              "id": "L3_mc_04",
+              "type": "multiple_choice",
+              "difficulty": "hard",
+              "prompt": "哪一種中草藥葉子有點苦，但對身體好，有些地方用來泡茶清熱？",
+              "options": [
+                { "label": "A", "text": "薄荷葉" },
+                { "label": "B", "text": "南非葉" },
+                { "label": "C", "text": "紫蘇葉" }
+              ],
+              "answer": "B",
+              "hint": "提示：這種植物原產於非洲。"
+            },
+            {
+              "id": "L3_mc_05",
+              "type": "multiple_choice",
+              "difficulty": "hard",
+              "prompt": "哪一種中草藥葉子像劍，有香氣，常用於開竅醒腦和驅蚊？",
+              "options": [
+                { "label": "A", "text": "艾草" },
+                { "label": "B", "text": "月桂" },
+                { "label": "C", "text": "石菖蒲" }
+              ],
+              "answer": "C",
+              "hint": "提示：這種植物常生長在水邊石頭上。"
+            },
+            {
+              "id": "L3_mc_06",
+              "type": "multiple_choice",
+              "difficulty": "hard",
+              "prompt": "哪一種中草藥的葉子香香的，是煮菜的香料，也有舒緩腸胃的效果？",
+              "options": [
+                { "label": "A", "text": "臭草" },
+                { "label": "B", "text": "月桂" },
+                { "label": "C", "text": "艾草" }
+              ],
+              "answer": "B",
+              "hint": "提示：這種葉子常用於西餐燉菜中。"
+            },
+            {
+              "id": "L3_mc_07",
+              "type": "multiple_choice",
+              "difficulty": "hard",
+              "prompt": "哪一種中草藥開白色花朵，香氣濃郁，常用於觀賞和提取香料？",
+              "options": [
+                { "label": "A", "text": "菊花" },
+                { "label": "B", "text": "薑花" },
+                { "label": "C", "text": "桂花" }
+              ],
+              "answer": "B",
+              "hint": "提示：這種花與生薑是親戚關係。"
+            },
+            {
+              "id": "L3_tf_01",
+              "type": "true_false",
+              "difficulty": "hard",
+              "prompt": "【是非題】金錢草的葉子圓圓的像小銅錢，常用於利尿和幫助排出結石。",
+              "answer": true,
+              "hint": "提示：金錢草是常見的利尿中草藥。"
+            },
+            {
+              "id": "L3_tf_02",
+              "type": "true_false",
+              "difficulty": "hard",
+              "prompt": "【是非題】龍脷葉的葉子像舌頭，常用來潤肺止咳，煲湯很好喝。",
+              "answer": false,
+              "hint": "提示：龍脷葉確實有潤肺效果，但這個描述不完全準確。"
+            },
+            {
+              "id": "L3_tf_03",
+              "type": "true_false",
+              "difficulty": "hard",
+              "prompt": "【是非題】田七葉與名貴中藥材「三七」無關，是完全不同的植物。",
+              "answer": false,
+              "hint": "提示：田七葉有時也叫「藤三七」，與三七有親緣關係。"
+            }
+          ]
+        }
+      ]
+    };
+
+    // -------------------- GAME STATE --------------------
+    let gameState = {
+      currentLevelIndex: 0,
+      currentQuestionIndex: 0,
+      totalScore: 0,
+      selectedQuestions: [],
+      hintUsed: false,
+      answered: false
+    };
+
+    // -------------------- UTILS --------------------
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    // ⭐ Re-labeling shuffle to even A/B/C correct-label distribution
+    function shuffleOptions(question) {
+      if (question.type !== "multiple_choice") return question;
+
+      // Deep copy options to avoid mutating the original pool
+      const optionsCopy = question.options.map(o => ({ ...o }));
+      const originalCorrectLabel = question.answer;
+
+      // Mark which one was originally correct
+      optionsCopy.forEach(o => { if (o.label === originalCorrectLabel) o.__correct = true; });
+
+      // Shuffle options
+      const shuffled = shuffleArray(optionsCopy);
+
+      // Re-label in new order: A, B, C, ...
+      const labels = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+      shuffled.forEach((opt, idx) => { opt.label = labels[idx]; });
+
+      // Update answer to the new label of the original-correct option
+      const newCorrect = shuffled.find(o => o.__correct);
+      if (newCorrect) {
+        question.answer = newCorrect.label;
+      }
+
+      // Clean temp flags
+      shuffled.forEach(o => { delete o.__correct; });
+
+      // Apply back
+      question.options = shuffled;
+      return question;
+    }
+
+    // -------------------- FLOW --------------------
+    function startGame() {
+      gameState = {
+        currentLevelIndex: 0,
+        currentQuestionIndex: 0,
+        totalScore: 0,
+        selectedQuestions: [],
+        hintUsed: false,
+        answered: false
+      };
+      startLevel();
+    }
+
+    function startLevel() {
+      const level = CONFIG.levels[gameState.currentLevelIndex];
+      let pool = [...level.questionPool];
+
+      if (level.randomizeOrder) pool = shuffleArray(pool);
+
+      // ✅ Deep clone selected questions to avoid mutating the global pool
+      gameState.selectedQuestions = pool.slice(0, level.randomPick).map(q => deepClone(q));
+      gameState.currentQuestionIndex = 0;
+
+      document.getElementById('currentLevelTitle').textContent = level.title;
+      showScreen('gameScreen');
+      displayQuestion();
+    }
+
+    function displayQuestion() {
+      const level = CONFIG.levels[gameState.currentLevelIndex];
+      let question = gameState.selectedQuestions[gameState.currentQuestionIndex];
+      gameState.hintUsed = false;
+      gameState.answered = false;
+
+      // ⭐ Shuffle & relabel options for multiple-choice to even A/B/C
+      question = shuffleOptions(question);
+      // Persist back in case we mutated
+      gameState.selectedQuestions[gameState.currentQuestionIndex] = question;
+
+      // Progress text
+      const totalQuestions = level.randomPick;
+      const currentQ = gameState.currentQuestionIndex + 1;
+      const levelNum = gameState.currentLevelIndex + 1;
+      document.getElementById('progressText').textContent = `第 ${levelNum} 關 - 題目 ${currentQ}/${totalQuestions}`;
+
+      // Progress bar: 3 levels * 5 Q = 15 total steps
+      const progress = ((gameState.currentLevelIndex * 5 + gameState.currentQuestionIndex) / 15) * 100;
+      document.getElementById('progressFill').style.width = progress + '%';
+
+      // Score
+      document.getElementById('currentScore').textContent = gameState.totalScore;
+
+      // Build question
+      let html = `
+        <div class="question-header">
+          <div class="question-number">題目 ${currentQ}/${totalQuestions}</div>
+          <div class="difficulty-badge difficulty-${question.difficulty}">
+            ${question.difficulty === 'easy' ? '簡單' : question.difficulty === 'medium' ? '中等' : '困難'}
+          </div>
+        </div>
+        <div class="question-prompt">${question.prompt}</div>
+      `;
+
+      if (question.type === 'multiple_choice') {
+        html += '<div class="options">';
+        question.options.forEach(option => {
+          html += `
+            <div class="option" onclick="selectOption('${option.label}')">
+              <span class="option-label">${option.label}</span>
+              <span>${option.text}</span>
+            </div>
+          `;
+        });
+        html += '</div>';
+      } else if (question.type === 'true_false') {
+        html += `
+          <div class="options tf-options">
+            <div class="option tf-option" onclick="selectOption('true')"><span>✓ 正確</span></div>
+            <div class="option tf-option" onclick="selectOption('false')"><span>✗ 錯誤</span></div>
+          </div>
+        `;
+      }
+
+      html += `
+        <div class="action-buttons">
+          <button class="btn btn-secondary" onclick="showHint()" id="hintBtn">💡 提示（-2分）</button>
+        </div>
+      `;
+
+      const card = document.getElementById('questionCard');
+      card.innerHTML = html;
+    }
+
+    function selectOption(selectedAnswer) {
+      if (gameState.answered) return;
+      const question = gameState.selectedQuestions[gameState.currentQuestionIndex];
+      let isCorrect = false;
+
+      if (question.type === 'multiple_choice') {
+        isCorrect = selectedAnswer === question.answer;
+      } else {
+        const userAnswer = selectedAnswer === 'true';
+        isCorrect = userAnswer === question.answer;
+      }
+
+      gameState.answered = true;
+      if (isCorrect) gameState.totalScore += CONFIG.metadata.scoring.perCorrect;
+
+      // Visual feedback
+      const options = document.querySelectorAll('.option');
+      options.forEach(option => {
+        option.classList.add('disabled');
+        if (question.type === 'multiple_choice') {
+          const labelEl = option.querySelector('.option-label');
+          if (!labelEl) return;
+          const label = labelEl.textContent.trim();
+          if (label === selectedAnswer) option.classList.add(isCorrect ? 'correct' : 'incorrect');
+          if (label === question.answer) option.classList.add('correct');
+        } else {
+          const isTrue = option.textContent.includes('正確');
+          const clickedTrue = selectedAnswer === 'true';
+          if (isTrue === clickedTrue) option.classList.add(isCorrect ? 'correct' : 'incorrect');
+          if (isTrue === question.answer) option.classList.add('correct');
+        }
+      });
+
+      showFeedback(isCorrect, question);
+      document.getElementById('currentScore').textContent = gameState.totalScore;
+    }
+
+    function showFeedback(isCorrect, question) {
+      const feedbackDiv = document.createElement('div');
+      feedbackDiv.className = `feedback ${isCorrect ? 'correct' : 'incorrect'}`;
+      feedbackDiv.innerHTML = `
+        <div style="font-size: 1.4rem; margin-bottom: 8px;">
+          ${isCorrect ? '🎉 答對了！' : '😅 答錯了'}
+        </div>
+        <div>${isCorrect ? `獲得 ${CONFIG.metadata.scoring.perCorrect} 分` : '繼續加油！'}</div>
+      `;
+
+      const actionDiv = document.createElement('div');
+      actionDiv.className = 'action-buttons';
+      actionDiv.innerHTML = '<button class="btn" onclick="nextQuestion()">下一題 →</button>';
+
+      const card = document.getElementById('questionCard');
+      card.appendChild(feedbackDiv);
+
+      // Auto-show hint if wrong
+      if (!isCorrect && CONFIG.metadata.hints.enabled && CONFIG.metadata.hints.showOnWrong && !gameState.hintUsed) {
+        showHint(true); // true = invoked by wrong answer, no extra penalty
+      }
+
+      card.appendChild(actionDiv);
+
+      const hintBtn = document.getElementById('hintBtn');
+      if (hintBtn) hintBtn.style.display = 'none';
+    }
+
+    function showHint(invokeByWrong = false) {
+      if (gameState.hintUsed || gameState.answered) return;
+      const question = gameState.selectedQuestions[gameState.currentQuestionIndex];
+      gameState.hintUsed = true;
+
+      // Deduct points only if user taps the hint button before answering
+      if (!invokeByWrong) {
+        gameState.totalScore = Math.max(0, gameState.totalScore - CONFIG.metadata.hints.penalty);
+        document.getElementById('currentScore').textContent = gameState.totalScore;
+      }
+
+      const hintDiv = document.createElement('div');
+      hintDiv.className = 'hint-section';
+      hintDiv.innerHTML = `
+        <div style="font-weight: 800; color: var(--accent-gold); margin-bottom: 6px;">💡 提示</div>
+        <div class="hint-text">${question.hint}</div>
+      `;
+
+      const card = document.getElementById('questionCard');
+      const actionButtons = card.querySelector('.action-buttons');
+      card.insertBefore(hintDiv, actionButtons);
+
+      const hintBtn = document.getElementById('hintBtn');
+      if (hintBtn) {
+        hintBtn.disabled = true;
+        hintBtn.textContent = '已使用提示';
+        hintBtn.style.opacity = '0.5';
+      }
+    }
+
+    function nextQuestion() {
+      const level = CONFIG.levels[gameState.currentLevelIndex];
+      gameState.currentQuestionIndex++;
+
+      if (gameState.currentQuestionIndex < level.randomPick) {
+        displayQuestion();
+      } else {
+        gameState.currentLevelIndex++;
+        if (gameState.currentLevelIndex < CONFIG.levels.length) {
+          startLevel();
+        } else {
+          showEndScreen();
+        }
+      }
+    }
+
+    function showEndScreen() {
+      document.getElementById('finalScore').textContent = gameState.totalScore;
+
+      const rankRules = [
+        { min: 150, label: "🌟 恭喜！你是『小藥仙』！" },
+        { min: 120, max: 149, label: "👍 小藥仙學徒" },
+        { min: 90,  max: 119, label: "👏 藥草小幫手" },
+        { min: 60,  max: 89,  label: "💪 入門草童" },
+        { min: 0,   max: 59,  label: "🙂 需要再練習" }
+      ];
+
+      let rank = "🙂 需要再練習";
+      for (const rule of rankRules) {
+        if (gameState.totalScore >= rule.min && (!rule.max || gameState.totalScore <= rule.max)) {
+          rank = rule.label;
+          break;
+        }
+      }
+      document.getElementById('rankDisplay').textContent = rank;
+
+      const earnedBadges = CONFIG.metadata.badges.filter(b => gameState.totalScore >= b.min);
+      const grid = document.getElementById('earnedBadgesGrid');
+      grid.innerHTML = earnedBadges.length
+        ? earnedBadges.map(b => `
+          <div class="earned-badge">
+            <div class="earned-badge-icon">${b.icon}</div>
+            <div style="font-weight: 800; margin-bottom: 4px;">${b.name}</div>
+            <div style="font-size: 0.9rem; opacity: 0.95;">${b.rule}</div>
+          </div>
+        `).join('')
+        : '<div style="text-align:center; color: var(--text-secondary); grid-column: 1/-1;">還沒有獲得徽章，再接再厲！</div>';
+
+      showScreen('endScreen');
+    }
+
+    function restartGame() { startGame(); }
+    function goHome() { showScreen('homeScreen'); }
+
+    // Optional: auto-start if needed (kept disabled)
+    // window.addEventListener('load', () => {
+    //   if (CONFIG.metadata.entry && CONFIG.metadata.entry.autoStart) setTimeout(startGame, 300);
+    // });
+  </script>
+</body>
+</html>
+``
